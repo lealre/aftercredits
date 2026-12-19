@@ -39,3 +39,12 @@ export const normalizeNote = (note: number): number => {
   if (!Number.isFinite(note)) return MIN_NOTE;
   return roundToOneDecimal(Math.min(MAX_NOTE, Math.max(MIN_NOTE, note)));
 };
+
+/**
+ * The public (IMDb/TMDB) rating as shown on a card: at most one decimal.
+ *
+ * When OMDb has no IMDb rating yet, the backend falls back to TMDB's
+ * `vote_average`, which comes with three decimals (7.702). Rounding here also
+ * covers titles already stored that way. Whole numbers stay whole ("9").
+ */
+export const formatPublicRating = (rating: number): string => String(roundToOneDecimal(rating));
