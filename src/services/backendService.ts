@@ -27,7 +27,7 @@ import {
   ActivityFeatureDisabledError,
   ActivitySessionExpiredError,
 } from "@/types/activity";
-import { normalizeNote } from "@/lib/rating";
+import { formatPublicRating, normalizeNote } from "@/lib/rating";
 
 const API_BASE_URL = "/api";
 
@@ -187,7 +187,7 @@ const mapBackendMovieToMovie = (backendMovie: BackendMovie): Movie => {
     type: backendMovie.type,
     year: backendMovie.startYear.toString(),
     poster: backendMovie.primaryImage.url,
-    imdbRating: backendMovie.rating.aggregateRating.toString(),
+    imdbRating: formatPublicRating(backendMovie.rating.aggregateRating),
     plot: backendMovie.plot,
     genre: backendMovie.genres.join(", "),
     director: backendMovie.directorsNames.join(", "),
