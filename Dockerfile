@@ -1,4 +1,5 @@
-FROM node:20-alpine AS builder
+# The bundle is static: build it on the build machine's own platform (no emulation for arm64).
+FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
 
 WORKDIR /app
 

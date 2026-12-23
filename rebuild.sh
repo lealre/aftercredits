@@ -14,12 +14,12 @@ docker compose -f "$COMPOSE_FILE" down
 echo ""
 echo "🗑️  REMOVING BACKEND IMAGE..."
 echo ""
-docker rmi lealre/aftercredits-backend:latest
+docker rmi ghcr.io/lealre/aftercredits-backend-api:main
 
 echo ""
 echo "🗑️  REMOVING FRONTEND IMAGE..."
 echo ""
-docker rmi aftercredits-frontend
+docker rmi ghcr.io/lealre/aftercredits-frontend:main
 
 echo ""
 echo "🚀 BUILDING AND STARTING CONTAINERS..."
