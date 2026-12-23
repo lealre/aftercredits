@@ -17,13 +17,19 @@
 # deploy loudly instead of silently defaulting through to published credentials).
 # Each service gets ONLY the variables it needs, so a foothold in one container
 # does not hand over every secret.
+#
+# Explicit project name: containers are aftercredits-<service>-1. The old
+# fixed names (aftercredits-backend, aftercredits-frontend) stay resolvable as
+# network aliases, because the hub checks http://aftercredits-frontend/ on the
+# infra network. mem_limit values come from what the Pi showed (docker stats and
+# the hub's history, Dec 2026) with at least 2x headroom.
+name: aftercredits
 
 services:
 
   db-setup:
     image: lealre/aftercredits-backend:latest
     pull_policy: always
-    container_name: aftercredits-db-setup
     # Needs the DB connection and the superuser credentials; nothing else.
     environment:
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER is required}
@@ -38,6 +44,8 @@ services:
     # itself. See internal/postgres/retry.go.
     command: ["sh", "-c", "set -e && echo 'Applying schema migrations...' && /app/database -migrate && echo 'Running superuser setup...' && /app/database -superuser"]
     restart: "no"
+    # One-shot migration; not observed (it exits in seconds). Go binary.
+    mem_limit: 256m
     logging:
       driver: json-file
       options:
@@ -47,7 +55,6 @@ services:
   backend:
     image: lealre/aftercredits-backend:latest
     pull_policy: always
-    container_name: aftercredits-backend
     restart: unless-stopped
     # The API's secrets: DB connection, JWT signing key, and the title-provider
     # config. NOT the superuser credentials — only db-setup provisions those.
@@ -74,6 +81,20 @@ services:
     # bare "8080:8080", which binds all interfaces.
     expose:
       - "8080"
+    # Old container name kept as an alias on the infra network (nginx itself
+    # uses `backend`).
+    networks:
+      default:
+        aliases: [aftercredits-backend]
+    # The API answers 401 without a token and has no health route, so this only
+    # checks the port is accepting connections (busybox nc, alpine image).
+    healthcheck:
+      test: ["CMD", "nc", "-z", "-w", "3", "127.0.0.1", "8080"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+    # Observed ~12 MiB, 20 MiB peak.
+    mem_limit: 128m
     logging:
       driver: json-file
       options:
@@ -87,7 +108,6 @@ services:
     # No env_file / environment: nginx reads no environment variable and the
     # built bundle inlines none, so handing this internet-facing container the
     # .env only widened the blast radius of a compromise.
-    container_name: aftercredits-frontend
     restart: unless-stopped
     depends_on:
       - backend
@@ -102,9 +122,22 @@ services:
     # reach anything behind it. Joining `tunnel` unconditionally is harmless
     # when the profile is off — the network is created, nothing connects to it
     # from outside, and the frontend is reachable exactly as before.
+    #
+    # aftercredits-frontend (the old container name) stays an alias on both:
+    # the hub's internal check uses it on infra. cloudflared routes to
+    # http://frontend:80, the service name, on tunnel.
     networks:
-      - default
-      - tunnel
+      default:
+        aliases: [aftercredits-frontend]
+      tunnel:
+        aliases: [aftercredits-frontend]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+    # nginx: observed ~8 MiB, 12 MiB peak.
+    mem_limit: 64m
     logging:
       driver: json-file
       options:
