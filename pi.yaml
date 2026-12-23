@@ -1,0 +1,81 @@
+# How aftercredits lives on the Pi: the single source for its deploy (frontend and backend), its
+# hub tile, the weekly movies update and its backup. Read by pi-infra's `pi` (`pi render` writes
+# the Pi's crontab, notifier.yaml, backup.yaml and deploy.yaml from every app's pi.yaml; the job
+# runs as `pi job aftercredits movies-update`). Schema: pi-infra README, "Manifests". No secrets.
+#
+# The stack (compose project `aftercredits`) is docker-compose.yaml here: the frontend is built from
+# this checkout; the backend and db-setup run lealre/aftercredits-backend:latest from Docker Hub
+# (pushed by the backend's scripts/push-dockerhub.sh), so the backend is deployed when that digest
+# changes, not when its main moves.
+app: aftercredits
+compose_project: aftercredits
+notifier:
+  token_env: NOTIFIER_TOKEN_AFTERCREDITS
+
+deploy:
+  - name: aftercredits
+    branch: main
+    backup: [aftercredits]
+    up:
+      # --no-deps: a frontend change never pulls or restarts the backend
+      - docker compose up -d --build --no-deps frontend
+    health:
+      services: [frontend, backend]
+      http: [http://127.0.0.1:8081/, http://127.0.0.1:8081/api/]
+
+  - name: aftercredits-backend
+    image: lealre/aftercredits-backend:latest
+    backup: [aftercredits]
+    prepare:
+      - docker compose pull db-setup backend
+    up:
+      # --pull never: the compose file says pull_policy: always, which on a rollback would pull
+      # the bad :latest again; the deployer re-tags the previous image instead.
+      - docker compose up -d --pull never db-setup backend
+      # nginx resolves `backend` once at start: a recreated backend may have a new address
+      - docker compose restart frontend
+    health:
+      services: [backend, frontend]
+      http: [http://127.0.0.1:8081/api/]
+
+hub:
+  - name: aftercredits
+    description: Movies and series to watch
+    url: https://aftercredits.heckert.dev/
+    check_internal: http://aftercredits-frontend/      # infra network
+    check_external: https://aftercredits.heckert.dev/  # its port is loopback-only: the public URL
+    projects: [aftercredits]
+    access: public
+
+jobs:
+  - name: movies-update
+    note: aftercredits movies-update (routines image from aftercredits-backend/pi)
+    schedule: "0 0 * * 1"
+    dir: "~"
+    command: docker run --rm --env-file $HOME/Github/aftercredits/.env --env-file $HOME/Github/aftercredits-backend/pi/.env -v $HOME/Github/aftercredits-backend/pi/.env:/app/.env:ro --network infra aftercredits-routines:latest
+    output: $HOME/Github/aftercredits-backend/pi/movies-update.log
+    grace: 30m
+    max_duration: 1h
+
+backups:
+  - name: aftercredits
+    note: aftercredits backup via pi-watcher (Drive pi-backups/aftercredits-backups)
+    schedule: "30 0 * * 6"
+    grace: 30m
+    max_duration: 30m
+    rules:
+      - {metric: stored_bytes, drop_pct_vs_last_ok: 50}
+      - {metric: files, min: 1}
+    description: aftercredits app database (Postgres) - users, groups, titles, ratings, comments and activity
+    kind: postgres
+    host: postgres                      # pi-infra shared Postgres, on the infra network
+    port: 5432
+    database: aftercredits
+    user_env: BACKUP_PG_USER            # pi_watcher_backup, read-only (pg_read_all_data)
+    password_env: BACKUP_PG_PASSWORD
+    dest: aftercredits-backups
+    keep_days: 90
+
+db:
+  name: aftercredits
+  roles: [aftercredits]
