@@ -21,7 +21,7 @@ deploy:
       - docker compose up -d --build --no-deps frontend
     health:
       services: [frontend, backend]
-      http: [http://127.0.0.1:8081/, http://127.0.0.1:8081/api/]
+      http: [http://127.0.0.1:8081/]   # /api/ answers 401 (login): the backend has its container healthcheck
 
   - name: aftercredits-backend
     image: lealre/aftercredits-backend:latest
@@ -36,7 +36,7 @@ deploy:
       - docker compose restart frontend
     health:
       services: [backend, frontend]
-      http: [http://127.0.0.1:8081/api/]
+      http: [http://127.0.0.1:8081/]   # /api/ answers 401 (login): the backend has its container healthcheck
 
 hub:
   - name: aftercredits
