@@ -13,6 +13,13 @@
 # db-setup applies the schema migrations and creates the superuser before the
 # backend starts; it exits when done.
 #
+# Images come from GHCR, pushed by CI: the backend (`ghcr.io/lealre/aftercredits-backend-api`, by
+# the aftercredits-backend repo; tag AFTERCREDITS_BACKEND_TAG, default main) and the frontend
+# (`ghcr.io/lealre/aftercredits-frontend`, by this repo's ci workflow; tag AFTERCREDITS_TAG,
+# default main). The frontend keeps `build:` too: `docker compose up -d --build frontend` builds
+# this checkout. Both are public, so pulling needs no login. On the Pi the deploy pulls the
+# commit's `sha-<7>` tag and tags it `main` locally, so a plain `up` runs what was deployed.
+#
 # Secrets come from .env (required: true — a missing or empty .env now fails the
 # deploy loudly instead of silently defaulting through to published credentials).
 # Each service gets ONLY the variables it needs, so a foothold in one container
@@ -28,8 +35,7 @@ name: aftercredits
 services:
 
   db-setup:
-    image: lealre/aftercredits-backend:latest
-    pull_policy: always
+    image: ghcr.io/lealre/aftercredits-backend-api:${AFTERCREDITS_BACKEND_TAG:-main}
     # Needs the DB connection and the superuser credentials; nothing else.
     environment:
       - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER is required}
@@ -53,8 +59,9 @@ services:
         max-file: "3"
 
   backend:
-    image: lealre/aftercredits-backend:latest
-    pull_policy: always
+    # No `pull_policy: always`: `up` runs the local copy of the tag (on the Pi, the deployed
+    # version, so a rollback never pulls the newer image back). `docker compose pull` refreshes it.
+    image: ghcr.io/lealre/aftercredits-backend-api:${AFTERCREDITS_BACKEND_TAG:-main}
     restart: unless-stopped
     # The API's secrets: DB connection, JWT signing key, and the title-provider
     # config. NOT the superuser credentials — only db-setup provisions those.
@@ -102,6 +109,7 @@ services:
         max-file: "3"
 
   frontend:
+    image: ghcr.io/lealre/aftercredits-frontend:${AFTERCREDITS_TAG:-main}
     build:
       context: .
       dockerfile: Dockerfile
