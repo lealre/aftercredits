@@ -1,12 +1,12 @@
-# How aftercredits lives on the Pi: the single source for its deploy (frontend and backend), its
+# How aftercredits lives on the Pi: the single source for its deploy (the frontend), its
 # hub tile, the weekly movies update and its backup. Read by pi-infra's `pi` (`pi render` writes
 # the Pi's crontab, notifier.yaml, backup.yaml and deploy.yaml from every app's pi.yaml; the job
 # runs as `pi job aftercredits movies-update`). Schema: pi-infra README, "Manifests". No secrets.
 #
-# The stack (compose project `aftercredits`) is docker-compose.yaml here: the frontend is built from
-# this checkout; the backend and db-setup run lealre/aftercredits-backend:latest from Docker Hub
-# (pushed by the backend's scripts/push-dockerhub.sh), so the backend is deployed when that digest
-# changes, not when its main moves.
+# The stack (compose project `aftercredits`) is docker-compose.yaml here. Every image comes from
+# GHCR, built by CI: the frontend by this repo (deployed below, from this repo's main), the backend,
+# db-setup and the movies update by lealre/aftercredits-backend, whose own pi.yaml deploys them
+# from its main (its commands run here, where the compose file is).
 app: aftercredits
 compose_project: aftercredits
 notifier:
@@ -15,27 +15,16 @@ notifier:
 deploy:
   - name: aftercredits
     branch: main
+    # built by ci.yml (job `image`): a commit is deployed once its image is on GHCR as
+    # sha-<7 of the commit>; `pi` pulls it and tags it :main here (the compose default,
+    # AFTERCREDITS_TAG), so `up --no-build` runs the deployed version
+    images: [ghcr.io/lealre/aftercredits-frontend]
     backup: [aftercredits]
     up:
       # --no-deps: a frontend change never pulls or restarts the backend
-      - docker compose up -d --build --no-deps frontend
+      - docker compose up -d --no-build --no-deps frontend
     health:
       services: [frontend, backend]
-      http: [http://127.0.0.1:8081/]   # /api/ answers 401 (login): the backend has its container healthcheck
-
-  - name: aftercredits-backend
-    image: lealre/aftercredits-backend:latest
-    backup: [aftercredits]
-    prepare:
-      - docker compose pull db-setup backend
-    up:
-      # --pull never: the compose file says pull_policy: always, which on a rollback would pull
-      # the bad :latest again; the deployer re-tags the previous image instead.
-      - docker compose up -d --pull never db-setup backend
-      # nginx resolves `backend` once at start: a recreated backend may have a new address
-      - docker compose restart frontend
-    health:
-      services: [backend, frontend]
       http: [http://127.0.0.1:8081/]   # /api/ answers 401 (login): the backend has its container healthcheck
 
 hub:
@@ -49,10 +38,11 @@ hub:
 
 jobs:
   - name: movies-update
-    note: aftercredits movies-update (routines image from aftercredits-backend/pi)
+    note: aftercredits movies-update (the routines image the aftercredits-backend deploy pulled, :main)
     schedule: "0 0 * * 1"
     dir: "~"
-    command: docker run --rm --env-file $HOME/Github/aftercredits/.env --env-file $HOME/Github/aftercredits-backend/pi/.env -v $HOME/Github/aftercredits-backend/pi/.env:/app/.env:ro --network infra aftercredits-routines:latest
+    # --pull never: the local :main is the deployed backend's version (never a newer one from GHCR)
+    command: docker run --rm --pull never --env-file $HOME/Github/aftercredits/.env --env-file $HOME/Github/aftercredits-backend/pi/.env -v $HOME/Github/aftercredits-backend/pi/.env:/app/.env:ro --network infra ghcr.io/lealre/aftercredits-backend-routines:main
     output: $HOME/Github/aftercredits-backend/pi/movies-update.log
     grace: 30m
     max_duration: 1h
