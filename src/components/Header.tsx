@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { useQueryClient } from "@tanstack/react-query";
-import { getToken, clearToken } from "@/services/authService";
+import { getToken, clearToken, getAuthProvider, providerLogoutUrl } from "@/services/authService";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { ActivityBell } from "./ActivityBell";
@@ -23,10 +23,16 @@ export const Header = () => {
   const { data: userData, isLoading: loadingUser } = useCurrentUser();
   const token = getToken();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     clearToken();
     // Wipe cached session data so the next account starts clean.
     queryClient.clear();
+    // With an identity provider, its own session has to end too, or the next
+    // click on "Sign in" would be answered without asking for anything.
+    if ((await getAuthProvider()) === "oidc") {
+      window.location.assign(providerLogoutUrl());
+      return;
+    }
     toast({
       title: "Logged out",
       description: "You have been logged out successfully.",

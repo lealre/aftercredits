@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
+const AuthComplete = lazy(() => import("./pages/AuthComplete"));
 const UserAccount = lazy(() => import("./pages/UserAccount"));
 const Groups = lazy(() => import("./pages/Groups"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -29,8 +30,10 @@ const App = () => (
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/login" element={<Login />} />
-            {/* Public self-registration is removed: accounts are created by an
-                admin. No /signup route. */}
+            {/* No sign-up page here: where a deployment allows sign-up, the
+                identity provider shows it. /auth/complete is where the server
+                sends the browser back after a sign-in there. */}
+            <Route path="/auth/complete" element={<AuthComplete />} />
             <Route path="/account" element={<UserAccount />} />
             <Route path="/groups" element={<Groups />} />
             <Route path="/watchlist" element={<Index />} />

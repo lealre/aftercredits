@@ -6,9 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
+  type AuthProvider,
   clearToken,
+  getAuthProvider,
   getToken,
   login,
+  providerLoginUrl,
   saveLoginData,
   saveGroupId,
 } from "@/services/authService";
@@ -21,6 +24,19 @@ const Login = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // null until the server has said which sign-in it uses; rendering neither
+  // form until then avoids flashing a password form that does not apply.
+  const [provider, setProvider] = useState<AuthProvider | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getAuthProvider().then((value) => {
+      if (!cancelled) setProvider(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const token = getToken();
@@ -36,6 +52,10 @@ const Login = () => {
     const reasonMessages: Record<string, string> = {
       required: "Please log in to continue.",
       expired: "Your session expired. Please log in again.",
+      failed: "The sign-in did not complete. Please try again.",
+      unverified: "Confirm your email address first, then sign in again.",
+      disabled: "This account is disabled.",
+      conflict: "This email already belongs to an account that signs in another way.",
     };
     const message = reasonMessages[searchParams.get("reason") ?? ""];
     if (message) {
@@ -114,46 +134,61 @@ const Login = () => {
             <div className="space-y-2">
               <h2 className="text-2xl font-bold text-foreground">Welcome back</h2>
               <p className="text-sm text-muted-foreground">
-                Use your username or email to sign in.
+                {provider === "oidc"
+                  ? "Sign in to your shared watchlist."
+                  : "Use your username or email to sign in."}
               </p>
             </div>
 
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">
-                  Username or Email
-                </label>
-                <Input
-                  value={usernameOrEmail}
-                  onChange={(e) => setUsernameOrEmail(e.target.value)}
-                  placeholder="yourname or you@example.com"
-                  disabled={submitting}
-                  required
-                />
+            {provider === "oidc" && (
+              <div className="space-y-3">
+                <Button asChild className="w-full bg-movie-blue text-white hover:bg-movie-blue/90">
+                  <a href={providerLoginUrl()}>Sign in</a>
+                </Button>
+                <Button asChild variant="outline" className="w-full">
+                  <a href={providerLoginUrl(true)}>Create an account</a>
+                </Button>
               </div>
+            )}
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">
-                  Password
-                </label>
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+            {provider === "password" && (
+              <form className="space-y-4" onSubmit={handleSubmit}>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">
+                    Username or Email
+                  </label>
+                  <Input
+                    value={usernameOrEmail}
+                    onChange={(e) => setUsernameOrEmail(e.target.value)}
+                    placeholder="yourname or you@example.com"
+                    disabled={submitting}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">
+                    Password
+                  </label>
+                  <Input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    disabled={submitting}
+                    required
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  className="w-full bg-movie-blue text-movie-blue-foreground hover:bg-movie-blue/90"
                   disabled={submitting}
-                  required
-                />
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full bg-movie-blue text-movie-blue-foreground hover:bg-movie-blue/90"
-                disabled={submitting}
-              >
-                {submitting ? "Signing in..." : "Sign in"}
-              </Button>
-            </form>
+                >
+                  {submitting ? "Signing in..." : "Sign in"}
+                </Button>
+              </form>
+            )}
 
           </div>
         </div>

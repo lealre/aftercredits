@@ -44,7 +44,14 @@ type ErrorResponseType =
 // user- or server-supplied is ever put in the URL and rendered, which is what
 // previously let a crafted /login?error=... URL show attacker-authored text in
 // a first-party toast on the real domain.
-export type LoginReason = "required" | "expired";
+export type LoginReason =
+  | "required"
+  | "expired"
+  // Set by the server when a sign-in through the identity provider ends badly.
+  | "failed"
+  | "unverified"
+  | "disabled"
+  | "conflict";
 
 const redirectToLogin = (reason?: LoginReason) => {
   const params = reason ? `?reason=${reason}` : "";
@@ -230,3 +237,60 @@ export const createUser = async (payload: NewUserRequest): Promise<void> => {
   }
 };
 
+
+// ---------------------------------------------------------------------------
+// Sign-in through the identity provider
+// ---------------------------------------------------------------------------
+
+/** How this deployment signs people in: its own password form, or a provider. */
+export type AuthProvider = "password" | "oidc";
+
+let authProviderPromise: Promise<AuthProvider> | null = null;
+
+/**
+ * Ask the server which sign-in it uses. Asked once per page load; a failure
+ * falls back to the password form and is not cached, so a blip does not pin
+ * the wrong page until a reload.
+ */
+export const getAuthProvider = (): Promise<AuthProvider> => {
+  if (!authProviderPromise) {
+    authProviderPromise = fetch(`${API_BASE_URL}/auth/config`)
+      .then(async (response): Promise<AuthProvider> => {
+        if (!response.ok) throw new Error("auth config unavailable");
+        const body: unknown = await response.json();
+        const provider = (body as { provider?: unknown } | null)?.provider;
+        return provider === "oidc" ? "oidc" : "password";
+      })
+      .catch((): AuthProvider => {
+        authProviderPromise = null;
+        return "password";
+      });
+  }
+  return authProviderPromise;
+};
+
+/** Where to send the browser to sign in (or sign up) at the provider. */
+export const providerLoginUrl = (signup = false) =>
+  `${API_BASE_URL}/auth/login${signup ? "?signup=1" : ""}`;
+
+/** Where to send the browser to end the provider's session too. */
+export const providerLogoutUrl = () => `${API_BASE_URL}/auth/logout`;
+
+/**
+ * Trade the single-use code the server put in the URL fragment for a session.
+ */
+export const exchangeLoginCode = async (code: string): Promise<LoginSuccess> => {
+  const response = await fetch(`${API_BASE_URL}/auth/exchange`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code }),
+  });
+  if (!response.ok) {
+    throw new Error("This sign-in has expired. Please sign in again.");
+  }
+  const data: LoginResponse = await response.json();
+  if (!data?.accessToken) {
+    throw new Error("Invalid login response");
+  }
+  return { ...data, lastLoginAt: data.lastLoginAt ?? null, avatarUrl: data.avatarUrl ?? null };
+};
