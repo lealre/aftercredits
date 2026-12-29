@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -133,9 +133,17 @@ const Login = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">
-                  Password
-                </label>
+                <div className="flex items-baseline justify-between">
+                  <label className="text-sm font-medium text-foreground">
+                    Password
+                  </label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm text-movie-blue hover:text-movie-blue/80 underline-offset-4 hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
                 <Input
                   type="password"
                   value={password}
@@ -154,6 +162,23 @@ const Login = () => {
                 {submitting ? "Signing in..." : "Sign in"}
               </Button>
             </form>
+
+            <div className="border-t border-border/60 pt-4 text-sm text-muted-foreground">
+              New here?{" "}
+              <Link
+                to="/signup"
+                className="text-movie-blue hover:text-movie-blue/80 underline-offset-4 hover:underline"
+              >
+                Create an account
+              </Link>
+              <span className="mx-2">·</span>
+              <Link
+                to="/confirm-email"
+                className="text-movie-blue hover:text-movie-blue/80 underline-offset-4 hover:underline"
+              >
+                Resend the confirmation email
+              </Link>
+            </div>
 
           </div>
         </div>

@@ -8,6 +8,10 @@ import { Loader2 } from "lucide-react";
 
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const ConfirmEmail = lazy(() => import("./pages/ConfirmEmail"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const UserAccount = lazy(() => import("./pages/UserAccount"));
 const Groups = lazy(() => import("./pages/Groups"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -29,8 +33,12 @@ const App = () => (
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/login" element={<Login />} />
-            {/* Public self-registration is removed: accounts are created by an
-                admin. No /signup route. */}
+            {/* Self-service accounts. Whether sign-up is open is the server's
+                decision (it refuses while closed); the pages are always routed. */}
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/confirm-email" element={<ConfirmEmail />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/account" element={<UserAccount />} />
             <Route path="/groups" element={<Groups />} />
             <Route path="/watchlist" element={<Index />} />
