@@ -30,6 +30,11 @@
 # network aliases, because the hub checks http://aftercredits-frontend/ on the
 # infra network. mem_limit values come from what the Pi showed (docker stats and
 # the hub's history, Dec 2026) with at least 2x headroom.
+#
+# A second, isolated copy (for trying a release first) runs from the same file:
+# `docker compose -p <other-name> --env-file <its env> up -d`, with its env
+# setting FRONTEND_PORT, BACKEND_ALIAS, FRONTEND_ALIAS and both network names
+# to values of its own, so it never shares a name or a network with this one.
 name: aftercredits
 
 services:
@@ -75,6 +80,18 @@ services:
       - TMDB_API_KEY=${TMDB_API_KEY:-}
       - OMDB_API_KEY=${OMDB_API_KEY:-}
       - ACTIVITY_FEED_ENABLED=${ACTIVITY_FEED_ENABLED:-true}
+      # Sign-in through an identity provider and outgoing mail. All empty by
+      # default, which keeps the built-in password login and sends no mail.
+      - APP_BASE_URL=${APP_BASE_URL:-}
+      - OIDC_ISSUER=${OIDC_ISSUER:-}
+      - OIDC_INTERNAL_URL=${OIDC_INTERNAL_URL:-}
+      - OIDC_CLIENT_ID=${OIDC_CLIENT_ID:-}
+      - OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET:-}
+      - OIDC_REDIRECT_URL=${OIDC_REDIRECT_URL:-}
+      - OIDC_EXTRA_SCOPES=${OIDC_EXTRA_SCOPES:-}
+      - MAIL_PROVIDER=${MAIL_PROVIDER:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - MAIL_FROM=${MAIL_FROM:-}
     user: "1000:1000"
     # The schema must exist before the API serves, so db-setup is ordered.
     # Postgres is not — the binary retries that connection itself.
@@ -92,7 +109,7 @@ services:
     # uses `backend`).
     networks:
       default:
-        aliases: [aftercredits-backend]
+        aliases: ["${BACKEND_ALIAS:-aftercredits-backend}"]
     # The API answers 401 without a token and has no health route, so this only
     # checks the port is accepting connections (busybox nc, alpine image).
     healthcheck:
@@ -124,7 +141,7 @@ services:
       # cloudflared is a container on the `tunnel` network below and reaches
       # this service by name, not through a published port. Keeping it off the
       # LAN is what makes the nginx real-IP and rate-limit config trustworthy.
-      - "127.0.0.1:8081:80"
+      - "127.0.0.1:${FRONTEND_PORT:-8081}:80"
     # The single hop between the public internet and everything else: on both
     # networks, so cloudflared can reach it without cloudflared being able to
     # reach anything behind it. Joining `tunnel` unconditionally is harmless
@@ -136,9 +153,9 @@ services:
     # http://frontend:80, the service name, on tunnel.
     networks:
       default:
-        aliases: [aftercredits-frontend]
+        aliases: ["${FRONTEND_ALIAS:-aftercredits-frontend}"]
       tunnel:
-        aliases: [aftercredits-frontend]
+        aliases: ["${FRONTEND_ALIAS:-aftercredits-frontend}"]
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
       interval: 30s

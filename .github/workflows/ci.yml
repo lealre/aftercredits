@@ -8,7 +8,8 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    # `launch` is the pre-release branch: its image gets the `launch` tag
+    branches: [main, launch]
 
 jobs:
   tests:
@@ -124,6 +125,7 @@ jobs:
           tags: |
             type=sha,prefix=sha-,format=short
             type=raw,value=main,enable={{is_default_branch}}
+            type=raw,value=launch,enable=${{ github.ref == 'refs/heads/launch' }}
 
       - uses: docker/build-push-action@v6
         with:
@@ -151,4 +153,4 @@ jobs:
           packages: aftercredits-frontend
           keep-n-tagged: 10
           delete-untagged: true
-          exclude-tags: main
+          exclude-tags: main,launch
