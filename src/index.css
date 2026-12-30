@@ -2,11 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Cinematic Movie App Design System - Warm & Intimate */
+/* After Credits design tokens. See DESIGN.md: blue is what you act on, gold is the mark and the ratings. */
 
 @layer base {
   :root {
-    /* Cinematic dark theme with warm golden accents */
+    /* Dark theme. --primary/--ring are the action blue and --accent a quiet hover
+       surface, so the base components (buttons, inputs, menus) match the app
+       without every call site overriding them. */
     --background: 220 15% 8%;
     --foreground: 45 25% 95%;
 
@@ -16,8 +18,8 @@
     --popover: 220 15% 10%;
     --popover-foreground: 45 25% 95%;
 
-    --primary: 45 85% 58%;
-    --primary-foreground: 220 15% 8%;
+    --primary: 220 85% 65%;
+    --primary-foreground: 220 20% 8%;
 
     --secondary: 220 8% 18%;
     --secondary-foreground: 45 15% 85%;
@@ -25,20 +27,23 @@
     --muted: 220 8% 15%;
     --muted-foreground: 45 8% 65%;
 
-    --accent: 35 75% 55%;
-    --accent-foreground: 220 15% 8%;
+    --accent: 220 12% 18%;
+    --accent-foreground: 45 25% 95%;
 
     --destructive: 0 75% 55%;
     --destructive-foreground: 45 25% 95%;
 
     --border: 220 8% 20%;
     --input: 220 8% 18%;
-    --ring: 45 85% 58%;
+    --ring: 220 85% 65%;
 
     --radius: 0.75rem;
 
     /* Movie app specific colors - Blue theme */
     --movie-blue: 220 85% 65%;
+    /* Text on the blue: near-black, 6:1 against it (white is only 3.3:1). */
+    --movie-blue-foreground: 220 20% 8%;
+    --movie-gold: 45 85% 58%;
     --movie-blue-light: 220 75% 72%;
     --movie-rating: 120 60% 50%;
     --movie-surface: 220 12% 14%;

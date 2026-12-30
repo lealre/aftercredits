@@ -70,7 +70,7 @@ export const Header = () => {
             <Film className="w-8 h-8 text-movie-gold" />
             <div>
               <h1 className="text-2xl font-bold text-movie-gold">
-                AfterCredits
+                After Credits
               </h1>
             </div>
           </div>

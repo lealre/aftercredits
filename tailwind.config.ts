@@ -51,6 +51,8 @@ export default {
         // Movie app specific colors
         movie: {
           blue: "hsl(var(--movie-blue))",
+          "blue-foreground": "hsl(var(--movie-blue-foreground))",
+          gold: "hsl(var(--movie-gold))",
           "blue-light": "hsl(var(--movie-blue-light))",
           rating: "hsl(var(--movie-rating))",
           surface: "hsl(var(--movie-surface))",
