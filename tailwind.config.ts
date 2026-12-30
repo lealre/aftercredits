@@ -59,6 +59,10 @@ export default {
           "surface-hover": "hsl(var(--movie-surface-hover))",
         },
       },
+      fontFamily: {
+        sans: ["Inter Variable", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        display: ["Fraunces Variable", "Georgia", "serif"],
+      },
       backgroundImage: {
         "gradient-hero": "var(--gradient-hero)",
         "gradient-card": "var(--gradient-card)",

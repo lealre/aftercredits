@@ -19,9 +19,16 @@ One primary (blue) button per view. Everything else is `outline` or `ghost`.
 
 ## Type and spacing
 
-- System font stack. Page title `text-3xl font-bold`, panel title `text-2xl font-bold`, body `text-sm`, labels `text-xs uppercase tracking-wide text-muted-foreground`.
-- Panels: `rounded-lg border border-border/60 bg-movie-surface/60`, padding `p-6 sm:p-8`. Page gutter `container mx-auto px-4 py-10`.
+- Two families, both bundled with the app (no request leaves the site): **Fraunces** for titles (`h1`, `h2`, the wordmark, `font-display`) and **Inter** for everything read or pressed.
+- Page title `text-3xl font-bold`, panel title `text-2xl font-bold`, body `text-sm`, labels `text-xs uppercase tracking-wide text-muted-foreground`. Numbers that change in place use tabular figures.
+- Panels use the `.panel` recipe (rounded, bordered, one shadow). Padding `p-6 sm:p-8`. Page gutter `container mx-auto px-4 py-10`.
 - Spacing steps of 2, 4, 6 (`gap-2`, `space-y-4`, `space-y-6`).
+
+## Surface and motion
+
+- The page is a deep blue-black with a faint glow of each brand colour at the top; it stays fixed while content scrolls. The header is translucent and sticks.
+- Cards lift slightly on hover and show a ring on keyboard focus. Pages fade up once on entry. Nothing loops.
+- `prefers-reduced-motion` turns all of it off.
 
 ## Components
 

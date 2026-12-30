@@ -9,23 +9,23 @@
     /* Dark theme. --primary/--ring are the action blue and --accent a quiet hover
        surface, so the base components (buttons, inputs, menus) match the app
        without every call site overriding them. */
-    --background: 220 15% 8%;
+    --background: 224 22% 6%;
     --foreground: 45 25% 95%;
 
-    --card: 220 12% 12%;
+    --card: 224 16% 10%;
     --card-foreground: 45 20% 92%;
 
-    --popover: 220 15% 10%;
+    --popover: 224 18% 9%;
     --popover-foreground: 45 25% 95%;
 
     --primary: 220 85% 65%;
     --primary-foreground: 220 20% 8%;
 
-    --secondary: 220 8% 18%;
+    --secondary: 224 12% 16%;
     --secondary-foreground: 45 15% 85%;
 
-    --muted: 220 8% 15%;
-    --muted-foreground: 45 8% 65%;
+    --muted: 224 12% 14%;
+    --muted-foreground: 222 10% 66%;
 
     --accent: 220 12% 18%;
     --accent-foreground: 45 25% 95%;
@@ -33,8 +33,8 @@
     --destructive: 0 75% 55%;
     --destructive-foreground: 45 25% 95%;
 
-    --border: 220 8% 20%;
-    --input: 220 8% 18%;
+    --border: 224 14% 19%;
+    --input: 224 14% 20%;
     --ring: 220 85% 65%;
 
     --radius: 0.75rem;
@@ -46,17 +46,22 @@
     --movie-gold: 45 85% 58%;
     --movie-blue-light: 220 75% 72%;
     --movie-rating: 120 60% 50%;
-    --movie-surface: 220 12% 14%;
-    --movie-surface-hover: 220 12% 16%;
+    --movie-surface: 224 16% 11%;
+    --movie-surface-hover: 224 16% 14%;
 
     /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(220 15% 8%), hsl(220 12% 12%));
-    --gradient-card: linear-gradient(145deg, hsl(220 12% 12%), hsl(220 8% 15%));
+    /* The page: a deep blue-black with a faint glow of each brand colour at the top,
+       like a screen lighting a dark room. */
+    --gradient-hero:
+      radial-gradient(1100px 520px at 8% -8%, hsl(220 85% 65% / 0.13), transparent 62%),
+      radial-gradient(820px 440px at 100% -6%, hsl(45 85% 58% / 0.07), transparent 58%),
+      linear-gradient(180deg, hsl(224 22% 6%), hsl(224 20% 7%));
+    --gradient-card: linear-gradient(160deg, hsl(224 16% 12%), hsl(224 16% 9%));
     --gradient-accent: linear-gradient(90deg, hsl(220 85% 65%), hsl(220 75% 72%));
 
     /* Shadows */
-    --shadow-card: 0 8px 32px hsl(220 15% 4% / 0.6);
-    --shadow-glow: 0 0 30px hsl(220 85% 65% / 0.2);
+    --shadow-card: 0 1px 0 hsl(0 0% 100% / 0.04) inset, 0 10px 30px -12px hsl(224 40% 2% / 0.8);
+    --shadow-glow: 0 1px 0 hsl(0 0% 100% / 0.05) inset, 0 18px 40px -16px hsl(220 85% 55% / 0.45);
 
     /* Animations */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -96,7 +101,66 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Titles are set in the display serif; everything you read or press is Inter. */
+  h1,
+  h2 {
+    @apply font-display tracking-tight;
+    font-variation-settings: "opsz" 72, "SOFT" 50;
+  }
+
+  /* Numbers that sit in columns or change in place (ratings, counts) do not jiggle. */
+  input[type="number"],
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One focus style everywhere a keyboard can land. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  main {
+    animation: page-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  /* People who ask for less motion get none: no entrances, lifts or zooms. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .group:hover img,
+    .lift:hover {
+      transform: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* The page background stays put while content scrolls over it. */
+  .bg-gradient-hero {
+    background-attachment: fixed;
+  }
+
+  /* Panels: one surface recipe, so cards, forms and dialogs read as one family. */
+  .panel {
+    @apply rounded-xl border border-border/70 bg-movie-surface/70 shadow-card backdrop-blur-sm;
   }
 }
 

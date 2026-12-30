@@ -96,14 +96,24 @@ export const MovieCard = memo(({
   return (
     <>
       <Card
-        className="group relative overflow-hidden bg-gradient-card border-border/50 hover:border-movie-blue/30 transition-all duration-300 hover:shadow-glow cursor-pointer transform hover:scale-[1.02]"
+        className="lift group relative overflow-hidden bg-gradient-card border-border/60 shadow-card hover:border-movie-blue/40 transition-all duration-300 hover:shadow-glow cursor-pointer hover:-translate-y-1 focus-visible:border-movie-blue/60"
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${movie.title}`}
+        onKeyDown={(event) => {
+          // Only when the card itself has focus, not a control inside it.
+          if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            setIsModalOpen(true);
+          }
+        }}
         onClick={() => setIsModalOpen(true)}
       >
         <div className="aspect-[3/4] sm:aspect-[2/3] relative overflow-hidden">
           <img
             src={movie.poster}
             alt={movie.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             onError={(e) => {
               e.currentTarget.src = "/placeholder-movie.jpg";
             }}

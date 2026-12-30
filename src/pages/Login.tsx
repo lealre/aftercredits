@@ -125,8 +125,17 @@ const Login = () => {
     <div className="min-h-screen bg-gradient-hero">
       <Header />
       <main className="container mx-auto px-4 py-10 flex items-center justify-center">
-        <div className="w-full max-w-lg">
-          <div className="bg-movie-surface/60 border border-border/60 rounded-lg shadow-xl p-6 sm:p-8 space-y-6">
+        <div className="w-full max-w-lg space-y-6">
+          <div className="space-y-2 text-center">
+            <p className="text-sm font-medium uppercase tracking-widest text-movie-gold">A shared watchlist</p>
+            <p className="font-display text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
+              Decide what to watch. Argue about it after.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Keep one list with your group, then rate and comment on everything you watch together.
+            </p>
+          </div>
+          <div className="panel p-6 sm:p-8 space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold text-foreground">Welcome back</h2>
               <p className="text-sm text-muted-foreground">

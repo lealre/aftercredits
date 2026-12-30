@@ -62,14 +62,14 @@ export const Header = () => {
   };
 
   return (
-    <header className="bg-gradient-hero border-b border-border/50">
+    <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-md">
       <div className="container mx-auto px-4 py-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {/* Logo placeholder - replace with actual logo image in the future */}
             <Film className="w-8 h-8 text-movie-gold" />
             <div>
-              <h1 className="text-2xl font-bold text-movie-gold">
+              <h1 className="text-2xl font-semibold text-movie-gold">
                 After Credits
               </h1>
             </div>

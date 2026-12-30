@@ -453,8 +453,9 @@ export const MovieModal = ({ movie, isOpen, onClose, onUpdate, onDelete, onRefre
             <div className="flex flex-col md:grid md:[grid-template-columns:minmax(0,260px)_minmax(0,1fr)] gap-3 w-full md:flex-1 md:min-h-0">
               {/* Movie Info */}
               <div className="md:overflow-y-auto scrollbar-subtle md:h-full space-y-4 md:px-3 md:pb-3">
-                {/* Hide poster on mobile */}
-                <div className="hidden md:block aspect-[2/3] relative overflow-hidden rounded-lg">
+                {/* On a phone the poster is a small thumbnail, so the title is
+                    recognisable without pushing the ratings off the screen. */}
+                <div className="mx-auto w-28 md:mx-0 md:w-auto aspect-[2/3] relative overflow-hidden rounded-lg shadow-card">
                   {(() => {
                     // For TV series, try to get the first episode image of the selected season
                     let imageSrc = movie.poster;
