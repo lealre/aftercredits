@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
 const AuthComplete = lazy(() => import("./pages/AuthComplete"));
+const Invite = lazy(() => import("./pages/Invite"));
 const UserAccount = lazy(() => import("./pages/UserAccount"));
 const Groups = lazy(() => import("./pages/Groups"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -34,6 +35,8 @@ const App = () => (
                 identity provider shows it. /auth/complete is where the server
                 sends the browser back after a sign-in there. */}
             <Route path="/auth/complete" element={<AuthComplete />} />
+            {/* Where an emailed group invitation leads. Works signed out. */}
+            <Route path="/invite" element={<Invite />} />
             <Route path="/account" element={<UserAccount />} />
             <Route path="/groups" element={<Groups />} />
             <Route path="/watchlist" element={<Index />} />

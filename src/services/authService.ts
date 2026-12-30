@@ -245,29 +245,75 @@ export const createUser = async (payload: NewUserRequest): Promise<void> => {
 /** How this deployment signs people in: its own password form, or a provider. */
 export type AuthProvider = "password" | "oidc";
 
-let authProviderPromise: Promise<AuthProvider> | null = null;
+export interface AuthConfig {
+  provider: AuthProvider;
+  /** True when group owners can invite people by email. */
+  invites: boolean;
+}
+
+let authConfigPromise: Promise<AuthConfig> | null = null;
 
 /**
- * Ask the server which sign-in it uses. Asked once per page load; a failure
- * falls back to the password form and is not cached, so a blip does not pin
- * the wrong page until a reload.
+ * Ask the server how it signs people in and what it offers. Asked once per
+ * page load; a failure falls back to the password form with no invitations
+ * and is not cached, so a blip does not pin the wrong page until a reload.
  */
-export const getAuthProvider = (): Promise<AuthProvider> => {
-  if (!authProviderPromise) {
-    authProviderPromise = fetch(`${API_BASE_URL}/auth/config`)
-      .then(async (response): Promise<AuthProvider> => {
+export const getAuthConfig = (): Promise<AuthConfig> => {
+  if (!authConfigPromise) {
+    authConfigPromise = fetch(`${API_BASE_URL}/auth/config`)
+      .then(async (response): Promise<AuthConfig> => {
         if (!response.ok) throw new Error("auth config unavailable");
-        const body: unknown = await response.json();
-        const provider = (body as { provider?: unknown } | null)?.provider;
-        return provider === "oidc" ? "oidc" : "password";
+        const body = (await response.json()) as { provider?: unknown; invites?: unknown } | null;
+        return {
+          provider: body?.provider === "oidc" ? "oidc" : "password",
+          invites: body?.invites === true,
+        };
       })
-      .catch((): AuthProvider => {
-        authProviderPromise = null;
-        return "password";
+      .catch((): AuthConfig => {
+        authConfigPromise = null;
+        return { provider: "password", invites: false };
       });
   }
-  return authProviderPromise;
+  return authConfigPromise;
 };
+
+export const getAuthProvider = (): Promise<AuthProvider> =>
+  getAuthConfig().then((config) => config.provider);
+
+// ---------------------------------------------------------------------------
+// An invitation waiting for a sign-in
+// ---------------------------------------------------------------------------
+
+const PENDING_INVITE_KEY = "pending_invite";
+const PENDING_INVITE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Remember the invitation a person opened, so it is still there after they
+ * sign in or create an account (which leaves this site and comes back, and
+ * may involve confirming an email address in another tab).
+ */
+export const savePendingInvite = (token: string) => {
+  localStorage.setItem(PENDING_INVITE_KEY, JSON.stringify({ token, at: Date.now() }));
+};
+
+export const getPendingInvite = (): string | null => {
+  try {
+    const raw = localStorage.getItem(PENDING_INVITE_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as { token?: unknown; at?: unknown };
+    if (typeof saved.token !== "string" || typeof saved.at !== "number") throw new Error("malformed");
+    if (Date.now() - saved.at > PENDING_INVITE_MAX_AGE_MS) throw new Error("stale");
+    return saved.token;
+  } catch {
+    localStorage.removeItem(PENDING_INVITE_KEY);
+    return null;
+  }
+};
+
+export const clearPendingInvite = () => localStorage.removeItem(PENDING_INVITE_KEY);
+
+/** Where a fresh session should land: the waiting invitation, else the watchlist. */
+export const landingAfterSignIn = () => (getPendingInvite() ? "/invite" : "/watchlist");
 
 /** Where to send the browser to sign in (or sign up) at the provider. */
 export const providerLoginUrl = (signup = false) =>

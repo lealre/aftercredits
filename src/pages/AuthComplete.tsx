@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { exchangeLoginCode, saveLoginData } from "@/services/authService";
+import { exchangeLoginCode, landingAfterSignIn, saveLoginData } from "@/services/authService";
 
 /**
  * Where the server sends the browser after a sign-in at the identity provider.
@@ -34,7 +34,8 @@ const AuthComplete = () => {
         saveLoginData(data);
         // Never show a previous account's cached data to this one.
         queryClient.clear();
-        navigate("/watchlist", { replace: true });
+        // An invitation opened before signing in is where this sign-in was headed.
+        navigate(landingAfterSignIn(), { replace: true });
       })
       .catch(() => navigate("/login?reason=failed", { replace: true }));
   }, [navigate, queryClient]);

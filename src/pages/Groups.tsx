@@ -9,6 +9,7 @@ import {
   saveGroupId,
   getGroupId,
   clearGroupId,
+  getAuthConfig,
 } from "@/services/authService";
 import { deleteGroup, leaveGroup } from "@/services/backendService";
 import { GroupResponse } from "@/types/movie";
@@ -19,6 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { CreateGroupModal } from "@/components/CreateGroupModal";
 import { RenameGroupModal } from "@/components/RenameGroupModal";
 import { GroupMembersModal } from "@/components/GroupMembersModal";
+import { InviteToGroupModal } from "@/components/InviteToGroupModal";
 import { ConfirmByTypingModal } from "@/components/ConfirmByTypingModal";
 import {
   AlertDialog,
@@ -43,6 +45,10 @@ const Groups = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [leaveTarget, setLeaveTarget] = useState<{ id: string; name: string } | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
+  const [inviteTarget, setInviteTarget] = useState<{ id: string; name: string } | null>(null);
+  // Whether this deployment can email invitations at all. Until the server
+  // has answered, and wherever it cannot, the button is not shown.
+  const [invitesAvailable, setInvitesAvailable] = useState(false);
   const { groups, loading: loadingGroups, hasNoGroups, refreshGroups } = useGroups();
 
   const token = getToken();
@@ -61,6 +67,16 @@ const Groups = () => {
 
   useEffect(() => {
     setActiveGroupId(getGroupId());
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    getAuthConfig().then((config) => {
+      if (!cancelled) setInvitesAvailable(config.invites);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSelectGroup = (groupId: string) => {
@@ -314,28 +330,30 @@ const Groups = () => {
                             Select as Active
                           </Button>
                         )}
-                        <div className="grid grid-cols-2 gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleEditGroup(group.id)}
-                            className="text-xs"
-                            disabled={!isOwner}
-                          >
-                            <Edit className="mr-1 h-3 w-3" />
-                            Edit
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-xs"
-                            disabled
-                            title="Coming soon"
-                          >
-                            <UserPlus className="mr-1 h-3 w-3" />
-                            Invite
-                          </Button>
-                        </div>
+                        {isOwner && (
+                          <div className={`grid gap-2 ${invitesAvailable ? "grid-cols-2" : "grid-cols-1"}`}>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEditGroup(group.id)}
+                              className="text-xs"
+                            >
+                              <Edit className="mr-1 h-3 w-3" />
+                              Edit
+                            </Button>
+                            {invitesAvailable && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-xs"
+                                onClick={() => setInviteTarget({ id: group.id, name: group.name })}
+                              >
+                                <UserPlus className="mr-1 h-3 w-3" />
+                                Invite
+                              </Button>
+                            )}
+                          </div>
+                        )}
                         {isOwner ? (
                           <Button
                             variant="outline"
@@ -410,6 +428,16 @@ const Groups = () => {
           groupId={membersTarget.id}
           groupName={membersTarget.name}
           ownerId={membersTarget.ownerId}
+        />
+      )}
+      {inviteTarget && (
+        <InviteToGroupModal
+          open={!!inviteTarget}
+          onOpenChange={(open) => {
+            if (!open) setInviteTarget(null);
+          }}
+          groupId={inviteTarget.id}
+          groupName={inviteTarget.name}
         />
       )}
       {deleteTarget && (

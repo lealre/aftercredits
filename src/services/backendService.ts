@@ -929,27 +929,94 @@ export const leaveGroup = async (groupId: string, userId: string): Promise<void>
   }
 };
 
-export const inviteToGroup = async (groupId: string, email: string): Promise<void> => {
-  // TODO: Implement when POST /api/groups/{groupId}/invite endpoint is available
-  try {
-    const response = await authFetch(`${API_BASE_URL}/groups/${groupId}/invite`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email }),
-    });
+// ---------------------------------------------------------------------------
+// Group invitations
+// ---------------------------------------------------------------------------
 
-    if (!response.ok) {
-      const errorData: ErrorResponse = await response.json();
-      const message = errorData.errorMessage || "Failed to invite user";
-      console.log("Error inviting user:", errorData);
-      throw new Error(message);
-    }
-  } catch (error) {
-    console.error("Error inviting user:", error);
-    throw error;
+export interface GroupInvite {
+  id: string;
+  email: string;
+  createdAt: string;
+  lastSentAt: string;
+  expiresAt: string;
+  expired: boolean;
+}
+
+export type InviteStatus = "pending" | "expired" | "accepted" | "revoked";
+
+export interface InvitePreview {
+  groupName: string;
+  invitedBy: string;
+  /** The invited address, mostly hidden. */
+  email: string;
+  status: InviteStatus;
+  expiresAt: string;
+}
+
+/** An error from the API, with its HTTP status for callers that branch on it. */
+export class ApiError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
   }
+}
+
+const failWith = async (response: Response, fallback: string): Promise<never> => {
+  let message = fallback;
+  try {
+    const errorData: ErrorResponse = await response.json();
+    message = errorData.errorMessage || fallback;
+  } catch {
+    // Non-JSON or empty error body; keep the fallback.
+  }
+  throw new ApiError(message, response.status);
+};
+
+const jsonPost = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const listGroupInvites = async (groupId: string): Promise<GroupInvite[]> => {
+  const response = await authFetch(`${API_BASE_URL}/groups/${groupId}/invites`);
+  if (!response.ok) return failWith(response, "Failed to load invitations");
+  return response.json();
+};
+
+export const sendGroupInvite = async (groupId: string, email: string): Promise<GroupInvite> => {
+  const response = await authFetch(`${API_BASE_URL}/groups/${groupId}/invites`, jsonPost({ email }));
+  if (!response.ok) return failWith(response, "Failed to send the invitation");
+  return response.json();
+};
+
+export const resendGroupInvite = async (groupId: string, inviteId: string): Promise<GroupInvite> => {
+  const response = await authFetch(`${API_BASE_URL}/groups/${groupId}/invites/${inviteId}/resend`, { method: "POST" });
+  if (!response.ok) return failWith(response, "Failed to send the invitation again");
+  return response.json();
+};
+
+export const revokeGroupInvite = async (groupId: string, inviteId: string): Promise<void> => {
+  const response = await authFetch(`${API_BASE_URL}/groups/${groupId}/invites/${inviteId}`, { method: "DELETE" });
+  if (!response.ok) return failWith(response, "Failed to cancel the invitation");
+};
+
+/** Describe the invitation behind an emailed link. Needs no session and changes nothing. */
+export const lookAtInvite = async (token: string): Promise<InvitePreview> => {
+  const response = await fetch(`${API_BASE_URL}/invites/look`, jsonPost({ token }));
+  if (!response.ok) return failWith(response, "Failed to load the invitation");
+  return response.json();
+};
+
+export const acceptInvite = async (token: string): Promise<{ groupId: string; groupName: string }> => {
+  const response = await authFetch(`${API_BASE_URL}/invites/accept`, jsonPost({ token }));
+  if (!response.ok) return failWith(response, "Failed to accept the invitation");
+  return response.json();
+};
+
+/** Ask for no more invitations to the mailbox this link was sent to. Needs no session. */
+export const stopInvites = async (token: string): Promise<void> => {
+  const response = await fetch(`${API_BASE_URL}/invites/stop`, jsonPost({ token }));
+  if (!response.ok) return failWith(response, "Failed to stop invitations");
 };
 
 // ---------------------------------------------------------------------------

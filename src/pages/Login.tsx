@@ -9,7 +9,9 @@ import {
   type AuthProvider,
   clearToken,
   getAuthProvider,
+  getPendingInvite,
   getToken,
+  landingAfterSignIn,
   login,
   providerLoginUrl,
   saveLoginData,
@@ -27,6 +29,7 @@ const Login = () => {
   // null until the server has said which sign-in it uses; rendering neither
   // form until then avoids flashing a password form that does not apply.
   const [provider, setProvider] = useState<AuthProvider | null>(null);
+  const hasInvite = getPendingInvite() !== null;
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +44,7 @@ const Login = () => {
   useEffect(() => {
     const token = getToken();
     if (token) {
-      navigate("/account", { replace: true });
+      navigate(getPendingInvite() ? "/invite" : "/account", { replace: true });
     }
   }, [navigate]);
 
@@ -110,8 +113,9 @@ const Login = () => {
           description: "Redirecting to your watchlist",
         });
       }
-      // Always navigate to watchlist (it will show no-groups message if needed)
-      navigate("/watchlist", { replace: true });
+      // The watchlist (it shows a no-groups message if needed), unless an
+      // invitation was opened before signing in.
+      navigate(landingAfterSignIn(), { replace: true });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Login failed";
       toast({
@@ -139,6 +143,13 @@ const Login = () => {
                   : "Use your username or email to sign in."}
               </p>
             </div>
+
+            {hasInvite && (
+              <p className="rounded-md border border-movie-blue/40 bg-movie-blue/10 px-3 py-2 text-sm text-foreground">
+                You have an invitation waiting. Sign in{provider === "oidc" ? " or create an account" : ""} with
+                the email address it was sent to, and you will be taken back to it.
+              </p>
+            )}
 
             {provider === "oidc" && (
               <div className="space-y-3">
