@@ -32,6 +32,9 @@ export const AddMovieForm = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchTitle[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+  // The query the shown results answer, so "nothing found" can be told apart
+  // from "not searched yet" and from a dismissed panel.
+  const [answeredQuery, setAnsweredQuery] = useState<string | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -45,6 +48,7 @@ export const AddMovieForm = ({
       ) {
         setSearchResults([]);
         setSearchLoading(false);
+        setAnsweredQuery(null);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -66,6 +70,7 @@ export const AddMovieForm = ({
       try {
         const results = await searchTitles(trimmed, SEARCH_LIMIT);
         setSearchResults(results);
+        setAnsweredQuery(trimmed);
       } catch (error) {
         console.error('Search error:', error);
         toast({
@@ -74,6 +79,7 @@ export const AddMovieForm = ({
           variant: 'destructive',
         });
         setSearchResults([]);
+        setAnsweredQuery(null);
       } finally {
         setSearchLoading(false);
       }
@@ -239,7 +245,7 @@ export const AddMovieForm = ({
                 </button>
               )}
             </div>
-            {searchQuery.trim() && (searchLoading || searchResults.length > 0) && (
+            {searchQuery.trim() && (searchLoading || searchResults.length > 0 || answeredQuery === searchQuery.trim()) && (
               <SearchResultsDropdown
                 results={searchResults}
                 loading={searchLoading}

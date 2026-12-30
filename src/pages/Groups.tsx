@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
+import { LoadError } from "@/components/LoadError";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -49,7 +50,7 @@ const Groups = () => {
   // Whether this deployment can email invitations at all. Until the server
   // has answered, and wherever it cannot, the button is not shown.
   const [invitesAvailable, setInvitesAvailable] = useState(false);
-  const { groups, loading: loadingGroups, hasNoGroups, refreshGroups } = useGroups();
+  const { groups, loading: loadingGroups, hasNoGroups, refreshGroups, failed: groupsFailed, retry: retryGroups } = useGroups();
 
   const token = getToken();
   const userId = getUserId();
@@ -231,6 +232,8 @@ const Groups = () => {
                 </div>
               </CardContent>
             </Card>
+          ) : groupsFailed && groups.length === 0 ? (
+            <LoadError what="your groups" onRetry={retryGroups} />
           ) : hasNoGroups ? (
             <Card className="bg-movie-surface/60 border border-border/60">
               <CardContent className="pt-6">

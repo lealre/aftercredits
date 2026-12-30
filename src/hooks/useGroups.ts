@@ -5,11 +5,11 @@ import { GroupResponse } from '@/types/movie';
 
 export const useGroups = () => {
   const queryClient = useQueryClient();
-  const { data: userData, isLoading: loadingUser } = useCurrentUser();
+  const { data: userData, isLoading: loadingUser, isError: userFailed, refetch: refetchUser } = useCurrentUser();
 
   const groupIds = userData?.groups ?? [];
 
-  const { data: groups = [], isLoading: loadingGroups } = useQuery<GroupResponse[]>({
+  const { data: groups = [], isLoading: loadingGroups, isError: groupsFailed, refetch: refetchGroups } = useQuery<GroupResponse[]>({
     queryKey: ['groups', groupIds],
     queryFn: () => Promise.all(groupIds.map((gId) => fetchGroupById(gId))),
     enabled: groupIds.length > 0,
@@ -24,7 +24,14 @@ export const useGroups = () => {
   return {
     groups,
     loading: loadingUser || loadingGroups,
-    hasNoGroups: !loadingUser && !loadingGroups && groups.length === 0,
+    // Not knowing is not the same as having none: when the account or its
+    // groups could not be loaded, say so instead of offering to create one.
+    failed: userFailed || groupsFailed,
+    retry: () => {
+      void refetchUser();
+      void refetchGroups();
+    },
+    hasNoGroups: !loadingUser && !loadingGroups && !userFailed && !groupsFailed && groups.length === 0,
     refreshGroups,
   };
 };

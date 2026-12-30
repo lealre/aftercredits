@@ -263,10 +263,10 @@ export const CommentsSection = ({
                     </div>
                     {!isEditing && currentUserId && comment.userId === currentUserId && (
                       <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => handleEditComment(comment)} className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground">
+                        <Button variant="ghost" size="sm" onClick={() => handleEditComment(comment)} aria-label="Edit your comment" className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground">
                           <Edit3 className="w-3 h-3" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => { setCommentToDelete(comment.id); setShowDeleteCommentModal(true); }} disabled={deletingCommentId === comment.id} className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive">
+                        <Button variant="ghost" size="sm" onClick={() => { setCommentToDelete(comment.id); setShowDeleteCommentModal(true); }} disabled={deletingCommentId === comment.id} aria-label="Delete your comment" className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive">
                           {deletingCommentId === comment.id ? <X className="w-3 h-3 animate-spin" /> : <Trash className="w-3 h-3" />}
                         </Button>
                       </div>

@@ -5,6 +5,7 @@ import { useMovies } from '@/hooks/useMovies';
 import { useUsers } from '@/hooks/useUsers';
 import { useGroups } from '@/hooks/useGroups';
 import { Header } from '@/components/Header';
+import { LoadError } from '@/components/LoadError';
 import { AddMovieForm } from '@/components/AddMovieForm';
 import { MovieGrid } from '@/components/MovieGrid';
 import { MovieModal } from '@/components/MovieModal';
@@ -65,7 +66,7 @@ const Index = () => {
     setAscending,
   } = useMovies(watchedFilterValue, titleTypeValue, initialFilters?.orderBy, initialFilters?.ascending);
 
-  const { groups, loading: loadingGroups, hasNoGroups, refreshGroups } = useGroups();
+  const { groups, loading: loadingGroups, hasNoGroups, refreshGroups, failed: groupsFailed, retry: retryGroups } = useGroups();
   const groupData = useMemo(
     () => groups.find((g) => g.id === activeGroupId) ?? groups[0] ?? null,
     [groups, activeGroupId]
@@ -260,6 +261,17 @@ const Index = () => {
     () => movies.map((m) => m.imdbId || m.id),
     [movies]
   );
+
+  if (groupsFailed && !loadingGroups && groups.length === 0) {
+    return (
+      <div className="min-h-screen bg-gradient-hero">
+        <Header />
+        <main className="container mx-auto px-4 py-10">
+          <LoadError what="your watchlist" onRetry={retryGroups} />
+        </main>
+      </div>
+    );
+  }
 
   // Show empty state if user has no groups
   if (hasNoGroups && !loadingGroups) {

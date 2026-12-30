@@ -487,8 +487,9 @@ export const MovieModal = ({ movie, isOpen, onClose, onUpdate, onDelete, onRefre
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => window.open(`https://www.imdb.com/title/${movie.imdbId}/`, '_blank')}
+                      onClick={() => window.open(`https://www.imdb.com/title/${movie.imdbId}/`, '_blank', 'noopener,noreferrer')}
                       className="text-movie-blue hover:text-movie-blue-light"
+                      aria-label="Open this title on IMDb"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </Button>
@@ -584,9 +585,11 @@ export const MovieModal = ({ movie, isOpen, onClose, onUpdate, onDelete, onRefre
                   <p className="text-sm text-muted-foreground">
                     {movie.year} • {movie.genre}
                   </p>
-                  <p className="text-sm text-muted-foreground">
-                    Director: {movie.director}
-                  </p>
+                  {movie.director && (
+                    <p className="text-sm text-muted-foreground">
+                      Director: {movie.director}
+                    </p>
+                  )}
                   <p className="text-sm">{movie.plot}</p>
                 </div>
               </div>
@@ -1065,6 +1068,7 @@ export const MovieModal = ({ movie, isOpen, onClose, onUpdate, onDelete, onRefre
                     onClick={handleDeleteClick}
                     disabled={staged.saving || submitting}
                     className="shrink-0"
+                    aria-label="Remove this title from the group"
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
