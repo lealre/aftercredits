@@ -117,7 +117,9 @@ export const InviteToGroupModal = ({ open, onOpenChange, groupId, groupName }: I
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
+      {/* One column that may shrink: without it the widest row sets the width
+          and the dialog's content runs off a phone screen. */}
+      <DialogContent className="max-w-[calc(100vw-2rem)] grid-cols-[minmax(0,1fr)] sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Invite to {groupName}</DialogTitle>
           <DialogDescription>
@@ -131,6 +133,7 @@ export const InviteToGroupModal = ({ open, onOpenChange, groupId, groupName }: I
           <div className="flex gap-2">
             <Input
               id="invite-email"
+              className="min-w-0"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -170,9 +173,9 @@ export const InviteToGroupModal = ({ open, onOpenChange, groupId, groupName }: I
               {invites.map((invite) => (
                 <li
                   key={invite.id}
-                  className="flex items-center justify-between gap-2 rounded-md border border-border/60 px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-md border border-border/60 px-3 py-2"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 basis-40">
                     <p className="truncate text-sm text-foreground" title={invite.email}>{invite.email}</p>
                     <p className={`text-xs ${invite.expired ? 'text-destructive' : 'text-muted-foreground'}`}>
                       {invite.expired ? 'Expired' : daysLeft(invite.expiresAt)}

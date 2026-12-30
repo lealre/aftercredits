@@ -103,16 +103,8 @@ const Login = () => {
       if (firstGroup) {
         // Auto-select the first group
         saveGroupId(firstGroup);
-        toast({
-          title: "Login successful",
-          description: "Redirecting to your watchlist",
-        });
-      } else {
-        toast({
-          title: "Login successful",
-          description: "Redirecting to your watchlist",
-        });
       }
+      toast({ title: "Signed in", description: "Welcome back." });
       // The watchlist (it shows a no-groups message if needed), unless an
       // invitation was opened before signing in.
       navigate(landingAfterSignIn(), { replace: true });
