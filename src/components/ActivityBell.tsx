@@ -145,7 +145,7 @@ export const ActivityBell = () => {
           aria-label={unread > 0 ? `Activity, ${unread} unread` : 'Activity'}
           className="relative h-10 w-10 rounded-full border-2 border-movie-blue/30 bg-movie-surface hover:bg-movie-surface/80 focus:outline-none focus:ring-2 focus:ring-movie-blue focus:ring-offset-2 p-0"
         >
-          <Bell className="h-4 w-4 text-movie-gold" />
+          <Bell className="h-4 w-4 text-foreground" />
           {unread > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-movie-blue text-movie-blue-foreground text-[0.65rem] font-semibold flex items-center justify-center border-2 border-movie-surface">
               {unread > BADGE_MAX ? `${BADGE_MAX}+` : unread}
@@ -280,7 +280,7 @@ export const ActivityBell = () => {
                             // it inherits the row's, so a read row stays uniformly
                             // dimmed and a highlighted one comes up with the rest
                             // of the line. (This carried `text-movie-gold`, which
-                            // no theme defines — see tailwind.config.ts — so it
+                            // no theme defined at the time, so it
                             // was already inheriting. Left inheriting on purpose:
                             // a golden italic would sit at roughly 2:1 against the
                             // light theme's hover surface.)

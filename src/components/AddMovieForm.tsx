@@ -181,7 +181,7 @@ export const AddMovieForm = ({
     <Card className="p-6 bg-gradient-card border-border/50">
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h2 className="text-xl font-semibold text-movie-gold">
+          <h2 className="text-xl font-semibold text-foreground">
             Add New Movie/Series
           </h2>
           <div className="flex rounded-lg border border-border bg-movie-surface/50 p-0.5">
@@ -190,7 +190,7 @@ export const AddMovieForm = ({
               onClick={() => setMode('search')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 mode === 'search'
-                  ? 'bg-movie-gold text-movie-gold-foreground'
+                  ? 'bg-movie-blue text-movie-blue-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -202,7 +202,7 @@ export const AddMovieForm = ({
               onClick={() => setMode('url')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 mode === 'url'
-                  ? 'bg-movie-gold text-movie-gold-foreground'
+                  ? 'bg-movie-blue text-movie-blue-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -266,7 +266,7 @@ export const AddMovieForm = ({
               <Button
                 type="submit"
                 disabled={!url.trim() || loading}
-                className="bg-movie-gold text-movie-gold-foreground hover:bg-movie-gold-light shrink-0"
+                className="bg-movie-blue text-movie-blue-foreground hover:bg-movie-blue/90 shrink-0"
               >
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
