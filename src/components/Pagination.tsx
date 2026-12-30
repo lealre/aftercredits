@@ -153,6 +153,7 @@ export const PaginationNavigation = ({
         variant="outline"
         size="sm"
         onClick={() => onPageChange(1)}
+        aria-label="First page"
         disabled={currentPage === 1 || loading}
         className="h-8 w-8 p-0"
       >
@@ -162,6 +163,7 @@ export const PaginationNavigation = ({
         variant="outline"
         size="sm"
         onClick={() => onPageChange(currentPage - 1)}
+        aria-label="Previous page"
         disabled={currentPage === 1 || loading}
         className="h-8 w-8 p-0"
       >
@@ -179,6 +181,8 @@ export const PaginationNavigation = ({
                 variant={currentPage === page ? "default" : "outline"}
                 size="sm"
                 onClick={() => onPageChange(page as number)}
+                aria-label={`Page ${page}`}
+                aria-current={page === currentPage ? "page" : undefined}
                 disabled={loading}
                 className="h-8 w-8 p-0"
               >
@@ -200,6 +204,7 @@ export const PaginationNavigation = ({
         variant="outline"
         size="sm"
         onClick={() => onPageChange(currentPage + 1)}
+        aria-label="Next page"
         disabled={currentPage === totalPages || loading}
         className="h-8 w-8 p-0"
       >
@@ -209,6 +214,7 @@ export const PaginationNavigation = ({
         variant="outline"
         size="sm"
         onClick={() => onPageChange(totalPages)}
+        aria-label="Last page"
         disabled={currentPage === totalPages || loading}
         className="h-8 w-8 p-0"
       >

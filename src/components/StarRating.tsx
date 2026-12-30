@@ -62,7 +62,14 @@ export const StarRating = ({ rating, onRatingChange, readonly = false, size = 20
   };
 
   return (
-    <div className="flex gap-1 items-center">
+    // Read-only stars are one picture with a text equivalent that names the
+    // scale; five separate glyphs say nothing to a screen reader.
+    <div
+      className="flex gap-1 items-center"
+      {...(readonly
+        ? { role: 'img', 'aria-label': rating > 0 ? `Rated ${rating.toFixed(1)} out of 10` : 'Not rated yet' }
+        : {})}
+    >
       {[0, 1, 2, 3, 4].map(renderStar)}
       {!readonly && (
         <span className="ml-2 text-sm text-muted-foreground">

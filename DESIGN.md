@@ -19,7 +19,7 @@ One primary (blue) button per view. Everything else is `outline` or `ghost`.
 
 ## Type and spacing
 
-- Two families, both bundled with the app (no request leaves the site): **Fraunces** for titles (`h1`, `h2`, the wordmark, `font-display`) and **Inter** for everything read or pressed.
+- Two families, both bundled with the app (no request leaves the site): **Fraunces** for the titles of pages, panels, cards and dialogs (`h1`, `h2`, `CardTitle`, the wordmark, `font-display`) and **Inter** for everything read or pressed. The one exception is a film's own title on its poster card: it is content, not chrome, so it stays in Inter.
 - Page title `text-3xl font-bold`, panel title `text-2xl font-bold`, body `text-sm`, labels `text-xs uppercase tracking-wide text-muted-foreground`. Numbers that change in place use tabular figures.
 - Panels use the `.panel` recipe (rounded, bordered, one shadow). Padding `p-6 sm:p-8`. Page gutter `container mx-auto px-4 py-10`.
 - Spacing steps of 2, 4, 6 (`gap-2`, `space-y-4`, `space-y-6`).
@@ -36,6 +36,10 @@ One primary (blue) button per view. Everything else is `outline` or `ghost`.
 - Dialogs for anything that needs an answer; toasts only to confirm something that already happened.
 - Every list has three states: loading (spinner with a label), empty (one sentence and the action that fixes it), error (what happened and a way to retry).
 - Nothing is shown that does not work. A control that is not available to this person is left out, not disabled.
+
+## Ratings
+
+Ratings are out of 10, drawn as five stars with the number beside them. Read-only stars carry a text equivalent that names the scale ("Rated 8.5 out of 10").
 
 ## Words
 

@@ -585,6 +585,9 @@ export const MovieModal = ({ movie, isOpen, onClose, onUpdate, onDelete, onRefre
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {movie.year} • {movie.genre}
+                    {movie.type === 'movie' && movie.runtimeSeconds
+                      ? ` • ${Math.floor(movie.runtimeSeconds / 3600)}h ${Math.floor((movie.runtimeSeconds % 3600) / 60)}m`
+                      : ''}
                   </p>
                   {movie.director && (
                     <p className="text-sm text-muted-foreground">
