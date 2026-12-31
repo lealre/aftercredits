@@ -14,6 +14,7 @@ import { getToken, clearToken, getAuthProvider, providerLogoutUrl } from "@/serv
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { ActivityBell } from "./ActivityBell";
+import { Brand } from "./Brand";
 
 export const Header = () => {
   const navigate = useNavigate();
@@ -65,15 +66,7 @@ export const Header = () => {
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-md">
       <div className="container mx-auto px-4 py-6">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            {/* Logo placeholder - replace with actual logo image in the future */}
-            <Film className="w-8 h-8 text-movie-gold" />
-            <div>
-              <h1 className="text-2xl font-semibold text-movie-gold">
-                After Credits
-              </h1>
-            </div>
-          </div>
+          <Brand as="h1" />
 
           {token && (
             <div className="flex items-center gap-2">

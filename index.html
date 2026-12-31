@@ -8,17 +8,27 @@
          robots.txt only asks crawlers not to fetch; this is what stops a
          URL discovered elsewhere from being indexed. -->
     <meta name="robots" content="noindex, nofollow" />
-    <title>After Credits</title>
-    <meta name="description" content="A shared watchlist: add what you want to watch with your group, then rate and comment on it together." />
+    <title>After Credits: the antisocial watchlist</title>
+    <meta name="description" content="A shared watchlist with no followers, no profile and no audience. Your group, your list, and what each of you thought." />
     <meta name="theme-color" content="#111317" />
 
-    <meta property="og:title" content="After Credits" />
-    <meta property="og:description" content="A shared watchlist: add what you want to watch with your group, then rate and comment on it together." />
+    <meta property="og:title" content="After Credits: the antisocial watchlist" />
+    <meta property="og:description" content="A shared watchlist with no followers, no profile and no audience. Your group, your list, and what each of you thought." />
     <meta property="og:type" content="website" />
   </head>
 
   <body>
     <div id="root"></div>
+    <!-- The app needs JavaScript. Without it, say what this is instead of
+         showing an empty page. -->
+    <noscript>
+      <div style="max-width: 36rem; margin: 4rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; color: #f3f1ea">
+        <h1>After Credits: the antisocial watchlist</h1>
+        <p>No followers, no profile, no audience. Your group, your list, and what each of you thought.</p>
+        <p>Start a group, invite your people by email, keep one list between you, then rate and comment on what you watch. Nobody outside the group sees any of it.</p>
+        <p>After Credits needs JavaScript to run. Turn it on and reload this page.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

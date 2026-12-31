@@ -3,10 +3,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
 const Index = lazy(() => import("./pages/Index"));
+const Landing = lazy(() => import("./pages/Landing"));
 const Login = lazy(() => import("./pages/Login"));
 const AuthComplete = lazy(() => import("./pages/AuthComplete"));
 const Invite = lazy(() => import("./pages/Invite"));
@@ -40,7 +41,9 @@ const App = () => (
             <Route path="/account" element={<UserAccount />} />
             <Route path="/groups" element={<Groups />} />
             <Route path="/watchlist" element={<Index />} />
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            {/* The public home page. Someone already signed in never sees it:
+                Landing sends them on to their list (or a waiting invitation). */}
+            <Route path="/" element={<Landing />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
