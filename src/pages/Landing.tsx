@@ -21,8 +21,9 @@ import {
  * whoever runs the server has the database). Keep it that way when editing:
  * a promise here that the server does not keep is a bug.
  *
- * The pictures are the app itself with made-up people and films in the public
- * domain. They are retaken, not redrawn, when the app changes.
+ * The pictures are the app itself with made-up people and 1920s posters whose
+ * public-domain status was checked at the source: docs/landing-images.md says
+ * which, and how to retake them. They are retaken, not redrawn.
  */
 
 type Step = {
@@ -52,8 +53,8 @@ const steps: Step[] = [
     title: "Keep one list between you",
     text: "Anyone in the group adds a film or a series. Everyone sees the same list, so “what should we watch” has an answer before the popcorn is gone.",
     image: "/landing/list-three.jpg",
-    width: 1870,
-    height: 1392,
+    width: 1139,
+    height: 948,
     narrow: { image: "/landing/list-phone.jpg", width: 732, height: 948 },
     alt: "Three films on the group's list, each with its poster, the date the group watched it and a row of stars for every member.",
   },
@@ -63,8 +64,8 @@ const steps: Step[] = [
     text: "Mark it watched and give it a rating out of ten. So does everyone else, with their name next to it. Then the comments start.",
     image: "/landing/opinions.jpg",
     width: 942,
-    height: 1800,
-    alt: "Nosferatu as the group saw it: rated 9.0 by one member and 6.5 by another, followed by their comments, one of which reads “I liked the rats.”",
+    height: 1906,
+    alt: "The General as the group saw it: rated 9.5 by one member and 6.5 by another, followed by their four comments, one of which reads “I liked the cannon.”",
   },
 ];
 
@@ -173,7 +174,7 @@ const Landing = () => {
             <img
               src="/landing/list.jpg"
               width={1901}
-              height={912}
+              height={948}
               alt="A group's list in After Credits: film posters, each with the date the group watched it and the rating every member gave."
               className="h-[23rem] w-auto max-w-none rounded-l-xl border border-r-0 border-border/70 shadow-card sm:h-[26rem] lg:h-auto lg:w-[62rem]"
               // Lower case on purpose: this React version does not know the
@@ -294,7 +295,7 @@ const Landing = () => {
       <footer className="border-t border-border/50">
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">
           <p>After Credits. A shared watchlist for small groups.</p>
-          <p>The films in the pictures are in the public domain. The people are made up.</p>
+          <p>The people in the pictures are made up. The posters are from the 1920s and in the public domain in the United States.</p>
         </div>
       </footer>
     </div>
