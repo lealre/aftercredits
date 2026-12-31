@@ -9,13 +9,21 @@ Tokens live in `src/index.css` and are exposed to Tailwind in `tailwind.config.t
 | Token | Use |
 | --- | --- |
 | `movie-blue` (= `primary`, `ring`) | What you act on: primary buttons, links, selected filters, focus rings. Text on it is `movie-blue-foreground` (near-black, 6:1). |
-| `movie-gold` | The mark and things of merit: the logo, the owner badge. Never a button. |
+| `movie-gold` | The mark and things of merit: the seats in the symbol, the owner badge. Never a button. |
 | `background`, `movie-surface`, `card` | Page, panels, cards, from darkest to lightest. |
 | `foreground`, `muted-foreground` | Text and secondary text. |
 | `destructive` | Deleting and leaving, and error messages. |
 | `accent` | A quiet hover surface for outline and ghost buttons and menu items. It is neutral on purpose. |
 
 One primary (blue) button per view. Everything else is `outline` or `ghost`.
+
+## The mark
+
+- **What it says.** The credits are rolling (three bars), the room has emptied, and three seats are still taken: your group stayed. It is the product in one drawing: nobody else is in the room.
+- **Where it lives.** `src/components/Brand.tsx` draws the symbol and the name for every screen; change the logo there and nowhere else. Files for places that cannot run the component are in `public/brand/` (`symbol-dark.svg` for dark backgrounds, `symbol-light.svg` for light ones, `app-icon.svg` on its own dark tile), plus `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` and the share image `og.jpg`.
+- **Colour.** The bars take the text colour (`foreground`), so they follow the theme. The seats are always `movie-gold`. The name is set in Fraunces, semibold, in the text colour. Do not recolour, outline or tilt any of it.
+- **Size.** The full symbol (three bars) from 24px up; in the app header it is 36px. Below 24px (browser tabs, bookmarks) use the simple version in `favicon.svg`: two thicker bars over the same three seats, on the dark tile. Leave at least the height of one seat clear around the symbol.
+- **The name.** "After Credits", two words, beside the symbol. The symbol may stand alone as an icon; the name may stand alone in running text.
 
 ## Type and spacing
 

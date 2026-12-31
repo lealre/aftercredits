@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/fav.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- A private household app: keep it out of search results entirely.
          robots.txt only asks crawlers not to fetch; this is what stops a
@@ -15,6 +17,13 @@
     <meta property="og:title" content="After Credits: the antisocial watchlist" />
     <meta property="og:description" content="A shared watchlist with no followers, no profile and no audience. Your group, your list, and what each of you thought." />
     <meta property="og:type" content="website" />
+    <!-- Relative on purpose: the page does not know its own address at build
+         time. Some link previews want an absolute URL; set one where the
+         site's public address is known. -->
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
 
   <body>
