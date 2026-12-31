@@ -58,14 +58,18 @@ const Login = () => {
       failed: "The sign-in did not complete. Please try again.",
       unverified: "Confirm your email address first, then sign in again.",
       disabled: "This account is disabled.",
-      conflict: "This email already belongs to an account that signs in another way.",
+      conflict:
+        "This email already has an After Credits account. Sign in the way you first did: with Google, or with your password (\"Forgot password\" sets a new one).",
     };
-    const message = reasonMessages[searchParams.get("reason") ?? ""];
+    const reason = searchParams.get("reason") ?? "";
+    const message = reasonMessages[reason];
     if (message) {
       toast({
-        title: "Login required",
+        title: reason === "conflict" ? "You already have an account" : "Login required",
         description: message,
         variant: "destructive",
+        // Instructions to follow need longer on screen than a notice does.
+        duration: reason === "conflict" ? 20000 : undefined,
       });
     }
   }, [searchParams, toast]);
